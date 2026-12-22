@@ -1353,7 +1353,7 @@ button:disabled {
   .board-viewport {
     width: 100%;
     height: 100%;
-    padding: 0 0 50px;
+    padding: 6px 0 48px;
   }
 
   .side-column {

@@ -51,7 +51,12 @@ export const ScrabbleBoard: React.FC<ScrabbleBoardProps> = ({
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const s = Math.max(240, Math.min(rect.width - 14, rect.height - 10, 960));
+      const styles = window.getComputedStyle(el);
+      const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const innerW = Math.max(240, rect.width - padX - 8);
+      const innerH = Math.max(240, rect.height - padY - 8);
+      const s = Math.min(innerW, innerH, 960);
       setFitSize(Math.floor(s));
     };
     measure();
