@@ -32,6 +32,7 @@ import {
 import type { Difficulty, DraftPlacement, GameState, Tile } from './game/types';
 
 const STORAGE_KEY = 'scrabble_solo_uk_state_v1';
+const LARGE_TEXT_KEY = 'scrabble_large_text_v1';
 
 interface DragState {
   tile: Tile;
@@ -70,6 +71,22 @@ export function App() {
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isAIThinking, setIsAIThinking] = useState(false);
+  const [largeText, setLargeText] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(LARGE_TEXT_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('large-text', largeText);
+    try {
+      localStorage.setItem(LARGE_TEXT_KEY, String(largeText));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [largeText]);
 
   const [activeSheet, setActiveSheet] = useState<
     null | 'new' | 'bag' | 'history' | 'more' | 'exchange'
@@ -487,157 +504,177 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Header */}
-      <header className="top-header">
-        <div className="brand-group">
-          <h1 className="brand-title">Scrabble</h1>
-          <span className="brand-dict">UK</span>
-        </div>
-
-        <div className="header-actions">
-          <button
-            type="button"
-            id="bag-count-btn"
-            className="icon-btn bag-pill"
-            onClick={() => setActiveSheet('bag')}
-            aria-label={`Tile bag: ${gameState.bag.length} tiles remaining`}
-          >
-            <Package size={15} />
-            <span>{gameState.bag.length}</span>
-          </button>
-          <button
-            type="button"
-            id="new-game-btn"
-            className="icon-btn"
-            onClick={() => setActiveSheet('new')}
-            aria-label="New game and difficulty settings"
-          >
-            <SlidersHorizontal size={16} />
-          </button>
-        </div>
-      </header>
-
-      {/* Score Strip */}
-      <section className="score-strip" aria-label="Scoreboard">
-        <div className={`score-card ${isPlayerTurn ? 'active' : ''}`}>
-          <div className="score-meta">
-            <span className="score-name">
-              {isPlayerTurn && <span className="turn-dot" />}
-              You
-            </span>
-            <span className="score-sub">
-              {gameState.playerRack.length} tiles
-            </span>
-          </div>
-          <span className="score-value" id="player-score">{gameState.playerScore}</span>
-        </div>
-
-        <span className="score-vs">vs</span>
-
-        <div className={`score-card ${!isPlayerTurn && gameState.status === 'playing' ? 'active' : ''}`}>
-          <div className="score-meta">
-            <span className="score-name">
-              {isAIThinking && <span className="turn-dot pulse" />}
-              {aiMeta.aiName}
-            </span>
-            <span className="score-sub">{aiMeta.label}</span>
-          </div>
-          <span className="score-value" id="ai-score">{gameState.aiScore}</span>
-        </div>
-      </section>
-
-      {/* Board */}
-      <ScrabbleBoard
-        board={gameState.board}
-        drafts={drafts}
-        playerRack={gameState.playerRack}
-        lastMoveCells={gameState.lastMoveCells}
-        selectedDraftTileId={selectedDraftTileId}
-        hasSelection={Boolean(selectedTileId)}
-        hoverCell={hoverCell}
-        isZoomed={isZoomed}
-        onToggleZoom={() => setIsZoomed((z) => !z)}
-        onCellClick={handleBoardCellClick}
-        onDraftPointerDown={handleDraftPointerDown}
-        boardGridRef={boardGridRef}
-      />
-
-      {/* Live Preview */}
-      <div className={previewClass} role="status" aria-live="polite" id="preview-bar">
-        {previewContent}
+      <div className="board-column">
+        {/* Board */}
+        <ScrabbleBoard
+          board={gameState.board}
+          drafts={drafts}
+          playerRack={gameState.playerRack}
+          lastMoveCells={gameState.lastMoveCells}
+          selectedDraftTileId={selectedDraftTileId}
+          hasSelection={Boolean(selectedTileId)}
+          hoverCell={hoverCell}
+          isZoomed={isZoomed}
+          onToggleZoom={() => setIsZoomed((z) => !z)}
+          onCellClick={handleBoardCellClick}
+          onDraftPointerDown={handleDraftPointerDown}
+          boardGridRef={boardGridRef}
+        />
       </div>
 
-      {/* Rack */}
-      <TileRack
-        tiles={gameState.playerRack}
-        draftTileIds={draftTileIds}
-        selectedTileId={selectedTileId}
-        draggingTileId={drag?.moved ? drag.tile.id : null}
-        disabled={!isPlayerTurn}
-        onTileTap={handleRackTileTap}
-        onTilePointerDown={handleRackPointerDown}
-        rackRef={rackRef}
-      />
+      <div className="side-column">
+        {/* Header */}
+        <header className="top-header">
+          <div className="brand-group">
+            <h1 className="brand-title">Scrabble</h1>
+            <span className="brand-dict">UK</span>
+          </div>
 
-      {/* Action Bar */}
-      <footer className="action-bar">
-        {drafts.length > 0 ? (
-          <button
-            type="button"
-            id="recall-btn"
-            className="action-btn"
-            onClick={handleRecallAll}
-            disabled={!isPlayerTurn}
-            aria-label="Recall placed tiles"
-          >
-            <RotateCcw size={16} />
-            <span>Recall</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            id="shuffle-btn"
-            className="action-btn"
-            onClick={handleShuffle}
-            disabled={gameState.playerRack.length < 2}
-            aria-label="Shuffle rack"
-          >
-            <Shuffle size={16} />
-          </button>
-        )}
+          <div className="header-actions">
+            <button
+              type="button"
+              id="large-text-btn"
+              className={`icon-btn text-size-btn ${largeText ? 'active' : ''}`}
+              aria-pressed={largeText}
+              aria-label={largeText ? 'Disable larger text mode' : 'Enable larger text mode'}
+              onClick={() => {
+                setLargeText((prev) => {
+                  const next = !prev;
+                  showToast(next ? 'Larger text on' : 'Standard text size', 1600);
+                  return next;
+                });
+              }}
+            >
+              <span>A+</span>
+            </button>
+            <button
+              type="button"
+              id="bag-count-btn"
+              className="icon-btn bag-pill"
+              onClick={() => setActiveSheet('bag')}
+              aria-label={`Tile bag: ${gameState.bag.length} tiles remaining`}
+            >
+              <Package size={16} />
+              <span>{gameState.bag.length}</span>
+            </button>
+            <button
+              type="button"
+              id="new-game-btn"
+              className="icon-btn"
+              onClick={() => setActiveSheet('new')}
+              aria-label="New game and difficulty settings"
+            >
+              <SlidersHorizontal size={17} />
+            </button>
+          </div>
+        </header>
 
-        <button
-          type="button"
-          id="hint-btn"
-          className="action-btn"
-          onClick={handleHint}
+        {/* Score Strip */}
+        <section className="score-strip" aria-label="Scoreboard">
+          <div className={`score-card ${isPlayerTurn ? 'active' : ''}`}>
+            <div className="score-meta">
+              <span className="score-name">
+                {isPlayerTurn && <span className="turn-dot" />}
+                You
+              </span>
+              <span className="score-sub">
+                {gameState.playerRack.length} tiles
+              </span>
+            </div>
+            <span className="score-value" id="player-score">{gameState.playerScore}</span>
+          </div>
+
+          <span className="score-vs">vs</span>
+
+          <div className={`score-card ${!isPlayerTurn && gameState.status === 'playing' ? 'active' : ''}`}>
+            <div className="score-meta">
+              <span className="score-name">
+                {isAIThinking && <span className="turn-dot pulse" />}
+                {aiMeta.aiName}
+              </span>
+              <span className="score-sub">{aiMeta.label}</span>
+            </div>
+            <span className="score-value" id="ai-score">{gameState.aiScore}</span>
+          </div>
+        </section>
+
+        {/* Live Preview */}
+        <div className={previewClass} role="status" aria-live="polite" id="preview-bar">
+          {previewContent}
+        </div>
+
+        {/* Rack */}
+        <TileRack
+          tiles={gameState.playerRack}
+          draftTileIds={draftTileIds}
+          selectedTileId={selectedTileId}
+          draggingTileId={drag?.moved ? drag.tile.id : null}
           disabled={!isPlayerTurn}
-          aria-label="Get a word hint"
-        >
-          <Sparkles size={16} />
-          <span>Hint</span>
-        </button>
+          onTileTap={handleRackTileTap}
+          onTilePointerDown={handleRackPointerDown}
+          rackRef={rackRef}
+        />
 
-        <button
-          type="button"
-          id="more-btn"
-          className="action-btn"
-          onClick={() => setActiveSheet('more')}
-          aria-label="More turn options"
-        >
-          <MoreHorizontal size={18} />
-        </button>
+        {/* Action Bar */}
+        <footer className="action-bar">
+          {drafts.length > 0 ? (
+            <button
+              type="button"
+              id="recall-btn"
+              className="action-btn"
+              onClick={handleRecallAll}
+              disabled={!isPlayerTurn}
+              aria-label="Recall placed tiles"
+            >
+              <RotateCcw size={17} />
+              <span>Recall</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              id="shuffle-btn"
+              className="action-btn"
+              onClick={handleShuffle}
+              disabled={gameState.playerRack.length < 2}
+              aria-label="Shuffle rack"
+            >
+              <Shuffle size={17} />
+            </button>
+          )}
 
-        <button
-          type="button"
-          id="play-btn"
-          className="action-btn play-primary"
-          disabled={!isPlayerTurn || !validation?.valid}
-          onClick={handlePlay}
-        >
-          {validation?.valid ? `Play +${validation.totalPoints}` : 'Play'}
-        </button>
-      </footer>
+          <button
+            type="button"
+            id="hint-btn"
+            className="action-btn"
+            onClick={handleHint}
+            disabled={!isPlayerTurn}
+            aria-label="Get a word hint"
+          >
+            <Sparkles size={17} />
+            <span>Hint</span>
+          </button>
+
+          <button
+            type="button"
+            id="more-btn"
+            className="action-btn"
+            onClick={() => setActiveSheet('more')}
+            aria-label="More turn options"
+          >
+            <MoreHorizontal size={19} />
+          </button>
+
+          <button
+            type="button"
+            id="play-btn"
+            className="action-btn play-primary"
+            disabled={!isPlayerTurn || !validation?.valid}
+            onClick={handlePlay}
+          >
+            {validation?.valid ? `Play +${validation.totalPoints}` : 'Play'}
+          </button>
+        </footer>
+      </div>
 
       {/* Floating Drag Ghost */}
       {drag?.moved && (

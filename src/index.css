@@ -100,12 +100,24 @@ button:disabled {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 560px;
+  max-width: 580px;
   margin: 0 auto;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
   background: var(--bg-canvas);
   position: relative;
 }
+
+.board-column,
+.side-column {
+  display: contents;
+}
+
+.top-header { order: 1; }
+.score-strip { order: 2; }
+.board-viewport { order: 3; }
+.preview-bar { order: 4; }
+.rack-wrapper { order: 5; }
+.action-bar { order: 6; }
 
 /* Top Header */
 .top-header {
@@ -308,6 +320,7 @@ button:disabled {
 }
 
 .board-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(15, 1fr);
   grid-template-rows: repeat(15, 1fr);
@@ -325,7 +338,6 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.42rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: var(--ink-muted);
@@ -373,16 +385,13 @@ button:disabled {
   pointer-events: none;
   line-height: 1;
   text-align: center;
-  font-size: clamp(6px, 1.8vw, 9px);
-}
-
-.zoomed .bonus-label {
-  font-size: 10px;
+  font-size: clamp(7px, 1.9cqw, 16px);
+  font-weight: 800;
 }
 
 .star-icon {
-  font-size: clamp(9px, 2.8vw, 14px);
-  line-height: 1;
+  width: 3.1cqw;
+  height: 3.1cqw;
   pointer-events: none;
 }
 
@@ -404,45 +413,35 @@ button:disabled {
 
 .board-tile.draft {
   background: var(--tile-draft-bg);
-  box-shadow: inset 0 -2px 0 var(--tile-draft-edge), 0 0 0 1.25px var(--tile-draft-ring);
+  box-shadow: inset 0 -2px 0 var(--tile-draft-edge), 0 0 0 1.5px var(--tile-draft-ring);
   z-index: 3;
   animation: tileDrop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .board-tile.last-ai {
-  box-shadow: inset 0 -1.5px 0 var(--tile-edge), 0 0 0 1.5px var(--tile-ai-ring);
+  box-shadow: inset 0 -1.5px 0 var(--tile-edge), 0 0 0 2px var(--tile-ai-ring);
 }
 
 .board-tile.selected {
   transform: scale(1.08);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 0 2px var(--accent-primary);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 0 2.5px var(--accent-primary);
   z-index: 5;
 }
 
 .board-tile .tile-letter {
-  font-size: clamp(10px, 3.2vw, 16px);
+  font-size: clamp(11px, 4.15cqw, 38px);
   line-height: 1;
-  transform: translateY(-0.5px);
-}
-
-.zoomed .board-tile .tile-letter {
-  font-size: 18px;
+  transform: translate(-0.15cqw, -0.15cqw);
 }
 
 .board-tile .tile-val {
   position: absolute;
-  bottom: 1px;
-  right: 2px;
-  font-size: clamp(6px, 1.5vw, 8px);
-  font-weight: 700;
+  bottom: 0.35cqw;
+  right: 0.45cqw;
+  font-size: clamp(6px, 1.68cqw, 14px);
+  font-weight: 800;
   line-height: 1;
-  opacity: 0.72;
-}
-
-.zoomed .board-tile .tile-val {
-  font-size: 9px;
-  bottom: 2px;
-  right: 3px;
+  opacity: 0.8;
 }
 
 .board-tile.is-blank .tile-letter {
@@ -1136,4 +1135,403 @@ button:disabled {
   animation: fadeIn 0.15s ease;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Large Text Toggle Button */
+.icon-btn.text-size-btn {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 40px;
+}
+
+.icon-btn.text-size-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+}
+
+/* =========================================================
+   TABLET PORTRAIT (>= 680px)
+   Roomier board, larger rack tiles, clearer typography
+   ========================================================= */
+@media (min-width: 680px) {
+  .app-shell {
+    max-width: 820px;
+    padding: calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 10px);
+  }
+
+  .top-header {
+    padding: 8px 8px 10px;
+  }
+
+  .brand-title {
+    font-size: 1.75rem;
+  }
+
+  .brand-dict {
+    font-size: 0.78rem;
+    padding: 3px 8px;
+  }
+
+  .icon-btn {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    font-size: 0.92rem;
+  }
+
+  .score-strip {
+    gap: 14px;
+    padding: 0 8px 12px;
+  }
+
+  .score-card {
+    padding: 12px 18px;
+    border-radius: 16px;
+  }
+
+  .score-name {
+    font-size: 0.96rem;
+  }
+
+  .score-sub {
+    font-size: 0.78rem;
+  }
+
+  .score-value {
+    font-size: 1.9rem;
+  }
+
+  .score-vs {
+    font-size: 0.82rem;
+  }
+
+  .board-frame {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .board-grid {
+    gap: 2.5px;
+    border-radius: 9px;
+  }
+
+  .board-tile {
+    border-radius: 5px;
+  }
+
+  .board-viewport {
+    padding-bottom: 52px;
+  }
+
+  .zoom-fab {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 0.88rem;
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 6px;
+  }
+
+  .zoom-fab:active {
+    transform: translateX(50%) scale(0.95);
+  }
+
+  .preview-bar {
+    min-height: 40px;
+    margin: 10px 8px 8px;
+    padding: 6px 16px;
+    font-size: 0.95rem;
+  }
+
+  .preview-score-pill {
+    font-size: 0.86rem;
+    padding: 3px 10px;
+  }
+
+  .rack-wrapper {
+    padding: 4px 8px 10px;
+  }
+
+  .rack-tray {
+    gap: 10px;
+    padding: 12px 16px 14px;
+    border-radius: 18px;
+    min-height: 82px;
+  }
+
+  .rack-slot {
+    width: 60px;
+    height: 64px;
+  }
+
+  .rack-tile {
+    border-radius: 11px;
+  }
+
+  .rack-tile .tile-letter {
+    font-size: 30px;
+  }
+
+  .rack-tile .tile-val {
+    font-size: 12px;
+    bottom: 4px;
+    right: 6px;
+  }
+
+  .action-bar {
+    gap: 12px;
+    padding: 0 8px 6px;
+  }
+
+  .action-btn {
+    height: 56px;
+    padding: 0 18px;
+    font-size: 0.95rem;
+    border-radius: 14px;
+  }
+
+  .action-btn.play-primary {
+    font-size: 1.08rem;
+  }
+
+  .sheet-panel {
+    max-width: 540px;
+    padding: 26px 26px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .sheet-title {
+    font-size: 1.55rem;
+  }
+
+  .sheet-desc {
+    font-size: 0.96rem;
+  }
+
+  .diff-name {
+    font-size: 1.05rem;
+  }
+
+  .diff-sub {
+    font-size: 0.86rem;
+  }
+
+  .alpha-btn {
+    height: 52px;
+    font-size: 1.2rem;
+  }
+
+  .toast {
+    top: calc(env(safe-area-inset-top) + 148px);
+    font-size: 0.9rem;
+    padding: 10px 18px;
+  }
+}
+
+/* =========================================================
+   TABLET LANDSCAPE / DESKTOP (>= 960px)
+   Editorial two-column layout: full-height board + spacious control pane
+   ========================================================= */
+@media (min-width: 960px) {
+  .app-shell {
+    max-width: 1320px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 20px;
+    padding: 16px 22px;
+    align-items: center;
+  }
+
+  .board-column {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-viewport {
+    width: 100%;
+    height: 100%;
+    padding: 0 0 50px;
+  }
+
+  .side-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    height: 100%;
+    max-height: 760px;
+    padding: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .top-header {
+    padding: 0 2px;
+  }
+
+  .score-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .score-vs {
+    display: none;
+  }
+
+  .score-card {
+    background: var(--bg-canvas);
+    padding: 14px 16px;
+  }
+
+  .preview-bar {
+    margin: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.96rem;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  .rack-wrapper {
+    padding: 0;
+  }
+
+  .rack-tray {
+    gap: 6px;
+    padding: 12px 10px 14px;
+    min-height: 76px;
+  }
+
+  .rack-slot {
+    width: 47px;
+    height: 54px;
+  }
+
+  .rack-tile .tile-letter {
+    font-size: 25px;
+  }
+
+  .rack-tile .tile-val {
+    font-size: 11px;
+    bottom: 3px;
+    right: 4px;
+  }
+
+  .action-bar {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .action-btn.play-primary {
+    grid-column: 1 / -1;
+    height: 58px;
+    font-size: 1.12rem;
+  }
+
+  .toast {
+    top: 24px;
+    left: calc(50% - 210px);
+  }
+}
+
+/* =========================================================
+   LARGE TEXT / READING GLASSES ACCESSIBILITY MODE
+   Toggled with the A+ button in the header (persists in localStorage)
+   ========================================================= */
+html.large-text {
+  --ink-secondary: #433c34;
+  --ink-muted: #5e554b;
+  --bg-cell: #f2ece0;
+  --tile-bg: #fffbf0;
+}
+
+html.large-text .board-tile .tile-letter {
+  font-size: clamp(12px, 4.55cqw, 42px);
+  font-weight: 800;
+}
+
+html.large-text .board-tile .tile-val {
+  font-size: clamp(7px, 2.05cqw, 16px);
+  opacity: 0.95;
+  color: #23201c;
+}
+
+html.large-text .bonus-label {
+  font-size: clamp(7.5px, 2.15cqw, 18px);
+  font-weight: 800;
+}
+
+html.large-text .board-tile.last-ai {
+  box-shadow: inset 0 -2px 0 var(--tile-edge), 0 0 0 2.5px #2e6e72;
+}
+
+html.large-text .board-tile.draft {
+  box-shadow: inset 0 -2px 0 var(--tile-draft-edge), 0 0 0 2.5px #b57314;
+}
+
+html.large-text .score-name {
+  font-size: 1.02rem;
+}
+
+html.large-text .score-sub {
+  font-size: 0.82rem;
+}
+
+html.large-text .score-value {
+  font-size: 2.05rem;
+}
+
+html.large-text .preview-bar {
+  font-size: 1.02rem;
+  font-weight: 700;
+  min-height: 44px;
+}
+
+html.large-text .preview-score-pill {
+  font-size: 0.92rem;
+}
+
+html.large-text .rack-tile .tile-letter {
+  font-size: clamp(22px, 6.2vw, 33px);
+}
+
+html.large-text .rack-tile .tile-val {
+  font-size: 13px;
+  color: #23201c;
+}
+
+html.large-text .action-btn {
+  font-size: 0.96rem;
+}
+
+html.large-text .action-btn.play-primary {
+  font-size: 1.12rem;
+}
+
+html.large-text .zoom-fab {
+  height: 42px;
+  font-size: 0.9rem;
+  padding: 0 15px;
+}
+
+html.large-text .sheet-desc,
+html.large-text .diff-sub,
+html.large-text .history-row {
+  font-size: 0.98rem;
+}
+
+html.large-text .bag-chip-letter {
+  font-size: 1rem;
+}
+
+html.large-text .bag-chip-count {
+  font-size: 0.82rem;
 }

@@ -51,7 +51,7 @@ export const ScrabbleBoard: React.FC<ScrabbleBoardProps> = ({
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const s = Math.max(240, Math.min(rect.width - 12, rect.height - 8, 520));
+      const s = Math.max(240, Math.min(rect.width - 14, rect.height - 10, 960));
       setFitSize(Math.floor(s));
     };
     measure();
@@ -79,7 +79,8 @@ export const ScrabbleBoard: React.FC<ScrabbleBoardProps> = ({
   }
 
   const lastAiSet = new Set(lastMoveCells.map((c) => `${c.row},${c.col}`));
-  const boardPx = isZoomed ? Math.round(fitSize * 1.72) : fitSize;
+  const zoomFactor = fitSize >= 600 ? 1.55 : 1.85;
+  const boardPx = isZoomed ? Math.round(fitSize * zoomFactor) : fitSize;
 
   const handleEmptyCellTap = (row: number, col: number) => {
     if (hasSelection) {
