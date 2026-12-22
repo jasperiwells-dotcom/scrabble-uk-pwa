@@ -1156,8 +1156,8 @@ button:disabled {
    ========================================================= */
 @media (min-width: 680px) {
   .app-shell {
-    max-width: 820px;
-    padding: calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 10px);
+    max-width: 100%;
+    padding: calc(env(safe-area-inset-top) + 4px) 12px calc(env(safe-area-inset-bottom) + 8px);
   }
 
   .top-header {
